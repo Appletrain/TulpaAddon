@@ -1,0 +1,179 @@
+
+package org.agmas.tulpa.cca;
+
+
+import io.wifi.starrailexpress.api.RoleComponent;
+import io.wifi.starrailexpress.api.SRERole;
+import io.wifi.starrailexpress.cca.SREGameWorldComponent;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
+import org.agmas.tulpa.init.ModRoles;
+import org.ladysnake.cca.api.v3.component.tick.ClientTickingComponent;
+import org.ladysnake.cca.api.v3.component.tick.ServerTickingComponent;
+
+import java.util.UUID;
+
+public class TulpaPlayerComponent implements ServerTickingComponent, ClientTickingComponent, RoleComponent {
+    private final Player player;
+    private SREGameWorldComponent gameWorldComponent = null;
+
+    // 绑定关系
+    private UUID boundPlayerUuid = null;
+    private boolean transformed = false;
+    private String transformedRoleId = null;
+    private String lastDebugState = null;
+
+    // 隐身：照风精灵链，挂原版 INVISIBILITY 效果并周期续期
+    private static final int INVIS_DURATION = 600;
+    private static final int INVIS_RENEW_THRESHOLD = 21;
+    private static final int INVIS_CHECK_INTERVAL = 20;
+    private boolean invisEffectApplied = false;
+
+    public TulpaPlayerComponent(Player player) {
+        this.player = player;
+    }
+
+    public UUID getBoundPlayerUuid() {
+        return boundPlayerUuid;
+    }
+
+    public void setBoundPlayerUuid(UUID uuid) {
+        this.boundPlayerUuid = uuid;
+        sync();
+    }
+
+    public boolean isBound() {
+        return boundPlayerUuid != null;
+    }
+
+    public boolean isTransformed() {
+        return transformed;
+    }
+
+    public void setTransformed(boolean transformed) {
+        this.transformed = transformed;
+        sync();
+    }
+
+    public String getTransformedRoleId() {
+        return transformedRoleId;
+    }
+
+    public void setTransformedRoleId(String roleId) {
+        this.transformedRoleId = roleId;
+        sync();
+    }
+
+    public void sync() {
+        TulpaComponents.TULPA_PLAYER_KEY.sync(this.player);
+    }
+
+    @Override
+    public Player getPlayer() {
+        return this.player;
+    }
+
+    @Override
+    public void init() {
+        boundPlayerUuid = null;
+        transformed = false;
+        transformedRoleId = null;
+        sync();
+    }
+
+    @Override
+    public void clear() {
+        init();
+    }
+
+    @Override
+    public boolean shouldSyncWith(ServerPlayer player) {
+        return true;
+    }
+
+    @Override
+    public void serverTick() {
+        if (!(player instanceof ServerPlayer sp)) return;
+        if (gameWorldComponent == null) {
+            gameWorldComponent = SREGameWorldComponent.KEY.get(sp.serverLevel());
+        }
+        if (gameWorldComponent == null || !gameWorldComponent.isRunning()) return;
+
+        // 只对真正的图帕角色生效（按 identifier 比较，避免实例差异导致判定失效）
+        SRERole role = gameWorldComponent.getRole(sp);
+        boolean isTulpa = role != null && ModRoles.TULPA_ID.equals(role.identifier());
+
+        String dbg = (role == null ? "null" : role.identifier().toString())
+                + "|same=" + (role == ModRoles.TULPA)
+                + "|tulpa=" + isTulpa
+                + "|bound=" + isBound()
+                + "|trans=" + isTransformed()
+                + "|inv=" + sp.isInvisible()
+                + "|eff=" + sp.hasEffect(MobEffects.INVISIBILITY);
+        if (!dbg.equals(lastDebugState)) {
+            lastDebugState = dbg;
+            org.agmas.tulpa.TulpaAddon.LOGGER.info("[隐身调试] {} {}", sp.getName().getString(), dbg);
+        }
+
+        if (!isTulpa) {
+            if (invisEffectApplied) {
+                sp.removeEffect(MobEffects.INVISIBILITY);
+                invisEffectApplied = false;
+            }
+            return;
+        }
+
+        boolean isBound = isBound();
+        boolean isTransformed = isTransformed();
+
+        // 只清旧实现遗留的状态位隐身；隐身本体改走效果层
+        if (sp.isInvisible()) {
+            sp.setInvisible(false);
+        }
+
+        boolean wantInvisible = !isBound && !isTransformed;
+
+        if (sp.level().getGameTime() % INVIS_CHECK_INTERVAL == 0) {
+            MobEffectInstance cur = sp.getEffect(MobEffects.INVISIBILITY);
+            if (wantInvisible) {
+                if (cur == null || cur.getDuration() <= INVIS_RENEW_THRESHOLD) {
+                    sp.addEffect(new MobEffectInstance(
+                            MobEffects.INVISIBILITY, INVIS_DURATION, 0, false, false, false));
+                    invisEffectApplied = true;
+                }
+            } else if (invisEffectApplied && cur != null) {
+                sp.removeEffect(MobEffects.INVISIBILITY);
+                invisEffectApplied = false;
+            }
+        }
+    }
+
+
+    @Override
+    public void writeToSyncNbt(CompoundTag tag, HolderLookup.Provider registryLookup) {
+        if (boundPlayerUuid != null) {
+            tag.putUUID("BoundPlayer", boundPlayerUuid);
+        }
+        tag.putBoolean("Transformed", transformed);
+        if (transformedRoleId != null) {
+            tag.putString("TransformedRole", transformedRoleId);
+        }
+    }
+
+    @Override
+    public void readFromSyncNbt(CompoundTag tag, HolderLookup.Provider registryLookup) {
+        boundPlayerUuid = tag.hasUUID("BoundPlayer") ? tag.getUUID("BoundPlayer") : null;
+        transformed = tag.getBoolean("Transformed");
+        transformedRoleId = tag.contains("TransformedRole") ? tag.getString("TransformedRole") : null;
+    }
+
+    @Override
+    public void clientTick() {
+        // 客户端无需额外逻辑
+    }
+
+}

@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.11",
+  "credit": "Made with Blockbench",
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "tulpaaddon:item/simple_spear",
+    "particle": "tulpaaddon:item/simple_spear"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        82.18,
+        -88.56,
+        -8.17
+      ],
+      "translation": [
+        0,
+        3.25,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        0.49805
+      ]
+    }
+  }
+}
