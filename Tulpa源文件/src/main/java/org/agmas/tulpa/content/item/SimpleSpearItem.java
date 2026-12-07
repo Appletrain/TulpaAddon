@@ -2,7 +2,6 @@
 package org.agmas.tulpa.content.item;
 
 import io.wifi.starrailexpress.api.ChargeableItem;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.sounds.SoundEvents;
@@ -21,9 +20,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.agmas.tulpa.network.SpearStabC2SPacket;
 
 import java.util.List;
+import java.util.function.IntConsumer;
 import java.util.function.Predicate;
 
 /**
@@ -31,6 +30,8 @@ import java.util.function.Predicate;
  * 右键蓄力，松开时若已蓄满则出手（与原版刀一致的releaseUsing判定模式）
  */
 public class SimpleSpearItem extends Item implements ChargeableItem {
+    /** 客户端侧发包钩子（由 TulpaAddonClient 注册，避免公共物品类直接引用客户端类） */
+    public static volatile IntConsumer clientStabSender = null;
     /** 蓄力所需tick数（0.35秒） */
     private static final int MAX_CHARGE_TICKS = 7;
     /** 客户端射线长度。服务端校验用 distanceTo 判 <=5 格，而客户端射线从眼睛出发、
@@ -80,7 +81,10 @@ public class SimpleSpearItem extends Item implements ChargeableItem {
         }
         EntityHitResult hit = raycastEntity(level, player, CLIENT_REACH);
         if (hit != null && hit.getEntity() instanceof LivingEntity target) {
-            ClientPlayNetworking.send(new SpearStabC2SPacket(target.getId()));
+            IntConsumer sender = clientStabSender;
+            if (sender != null) {
+                sender.accept(target.getId());
+            }
         }
     }
 

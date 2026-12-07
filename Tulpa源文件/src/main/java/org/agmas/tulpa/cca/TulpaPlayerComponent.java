@@ -4,6 +4,7 @@ package org.agmas.tulpa.cca;
 import io.wifi.starrailexpress.api.RoleComponent;
 import io.wifi.starrailexpress.api.SRERole;
 import io.wifi.starrailexpress.cca.SREGameWorldComponent;
+import io.wifi.starrailexpress.util.CollisionRuntimeCache;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,12 +12,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import org.agmas.tulpa.init.ModRoles;
-import org.ladysnake.cca.api.v3.component.tick.ClientTickingComponent;
 import org.ladysnake.cca.api.v3.component.tick.ServerTickingComponent;
 
 import java.util.UUID;
 
-public class TulpaPlayerComponent implements ServerTickingComponent, ClientTickingComponent, RoleComponent {
+public class TulpaPlayerComponent implements ServerTickingComponent, RoleComponent {
     private final Player player;
     private SREGameWorldComponent gameWorldComponent = null;
 
@@ -59,6 +59,9 @@ public class TulpaPlayerComponent implements ServerTickingComponent, ClientTicki
 
     public void setTransformed(boolean transformed) {
         this.transformed = transformed;
+        if (this.player.level() != null && !this.player.level().isClientSide()) {
+            CollisionRuntimeCache.invalidateEntity(this.player);
+        }
         sync();
     }
 
@@ -72,7 +75,9 @@ public class TulpaPlayerComponent implements ServerTickingComponent, ClientTicki
     }
 
     public void sync() {
-        TulpaComponents.TULPA_PLAYER_KEY.sync(this.player);
+        if (this.player.level() != null && !this.player.level().isClientSide()) {
+            TulpaComponents.TULPA_PLAYER_KEY.sync(this.player);
+        }
     }
 
     @Override
@@ -80,30 +85,44 @@ public class TulpaPlayerComponent implements ServerTickingComponent, ClientTicki
         return this.player;
     }
 
+    private void cleanupInvisibilityIfApplied() {
+        if (invisEffectApplied && player instanceof ServerPlayer sp) {
+            sp.removeEffect(MobEffects.INVISIBILITY);
+            invisEffectApplied = false;
+            if (!sp.hasEffect(MobEffects.INVISIBILITY) && sp.isInvisible()) {
+                sp.setInvisible(false);
+            }
+        }
+        invisEffectApplied = false;
+    }
+
     @Override
     public void init() {
         boundPlayerUuid = null;
         transformed = false;
         transformedRoleId = null;
-        invisEffectApplied = false;
+        cleanupInvisibilityIfApplied();
         sync();
     }
 
     @Override
     public void clear() {
-        init();
+        boundPlayerUuid = null;
+        transformed = false;
+        transformedRoleId = null;
+        cleanupInvisibilityIfApplied();
     }
 
     @Override
-    public boolean shouldSyncWith(ServerPlayer player) {
-        return true;
+    public boolean shouldSyncWith(ServerPlayer recipient) {
+        return recipient == this.player;
     }
 
     @Override
     public void serverTick() {
         if (!(player instanceof ServerPlayer sp)) return;
         if (gameWorldComponent == null) {
-            gameWorldComponent = SREGameWorldComponent.KEY.get(sp.serverLevel());
+            gameWorldComponent = SREGameWorldComponent.KEY.getNullable(sp.serverLevel());
         }
         if (gameWorldComponent == null || !gameWorldComponent.isRunning()) return;
 
@@ -166,11 +185,6 @@ public class TulpaPlayerComponent implements ServerTickingComponent, ClientTicki
         boundPlayerUuid = tag.hasUUID("BoundPlayer") ? tag.getUUID("BoundPlayer") : null;
         transformed = tag.getBoolean("Transformed");
         transformedRoleId = tag.contains("TransformedRole") ? tag.getString("TransformedRole") : null;
-    }
-
-    @Override
-    public void clientTick() {
-        // 客户端无需额外逻辑
     }
 
 }

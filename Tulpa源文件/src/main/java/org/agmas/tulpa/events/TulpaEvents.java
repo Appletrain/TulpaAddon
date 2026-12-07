@@ -18,6 +18,7 @@ import org.agmas.tulpa.cca.TulpaPlayerComponent;
 import org.agmas.tulpa.init.ModItems;
 import org.agmas.tulpa.init.ModModifiers;
 import org.agmas.tulpa.init.ModRoles;
+import org.agmas.tulpa.logic.TulpaTransformHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -102,7 +103,8 @@ public class TulpaEvents {
         }
 
         TulpaPlayerComponent targetTulpaComp = TulpaComponents.getTulpaComponent(targetPlayer);
-        if (targetTulpaComp != null && targetTulpaComp.isTransformed()) return false;
+        if ((targetTulpaComp != null && targetTulpaComp.isTransformed())
+                || TulpaTransformHandler.hasTransformedThisRound(targetPlayer.getUUID())) return false;
 
         if (gameWorld.isRole(targetPlayer, ModRoles.TULPA)) {
             warn(serverPlayer, "message.tulpaaddon.tulpa.cannot_bind_tulpa");

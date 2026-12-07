@@ -1,36 +1,56 @@
 package org.agmas.tulpa.cca;
 
+import io.wifi.starrailexpress.api.SRERole;
+import io.wifi.starrailexpress.api.SparseRoleSlotKey;
+import io.wifi.starrailexpress.cca.SREGameWorldComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import org.agmas.tulpa.TulpaAddon;
-import org.ladysnake.cca.api.v3.component.ComponentKey;
-import org.ladysnake.cca.api.v3.component.ComponentRegistry;
-import org.ladysnake.cca.api.v3.entity.EntityComponentFactoryRegistry;
-import org.ladysnake.cca.api.v3.entity.EntityComponentInitializer;
-import org.ladysnake.cca.api.v3.entity.RespawnCopyStrategy;
+import org.agmas.tulpa.game.roles.neutral.DevilRole;
+import org.agmas.tulpa.init.ModRoles;
+import org.ladysnake.cca.api.v3.component.sync.AutoSyncedComponent;
 
-public class TulpaComponents implements EntityComponentInitializer {
-    public static final ComponentKey<TulpaPlayerComponent> TULPA_PLAYER_KEY = ComponentRegistry.getOrCreate(
-            ResourceLocation.fromNamespaceAndPath(TulpaAddon.MOD_ID, "tulpa_player"), TulpaPlayerComponent.class);
+public class TulpaComponents {
+    public static final SparseRoleSlotKey<TulpaPlayerComponent> TULPA_PLAYER_KEY = SparseRoleSlotKey.getOrCreate(
+            ResourceLocation.fromNamespaceAndPath(TulpaAddon.MOD_ID, "tulpa_player"),
+            TulpaPlayerComponent.class,
+            TulpaPlayerComponent::new);
 
-    public static final ComponentKey<DevilPlayerComponent> DEVIL_PLAYER_KEY = ComponentRegistry.getOrCreate(
-            ResourceLocation.fromNamespaceAndPath(TulpaAddon.MOD_ID, "devil_player"), DevilPlayerComponent.class);
+    public static final SparseRoleSlotKey<DevilPlayerComponent> DEVIL_PLAYER_KEY = SparseRoleSlotKey.getOrCreate(
+            ResourceLocation.fromNamespaceAndPath(TulpaAddon.MOD_ID, "devil_player"),
+            DevilPlayerComponent.class,
+            DevilPlayerComponent::new);
+
+    public static void init() {
+        // 触发静态字段初始化，确保双端在收到同步帧前已向 SparseRoleSlotKey.REGISTRY 注册完毕
+    }
+
+    private static <C extends AutoSyncedComponent> C getActiveOrRoleSlot(
+            Player player, SparseRoleSlotKey<C> key, SRERole expectedRole) {
+        if (player == null) {
+            return null;
+        }
+        C existing = key.getNullable(player);
+        if (existing != null) {
+            return existing;
+        }
+        if (player.level() == null || player.level().isClientSide()) {
+            return null;
+        }
+        if (expectedRole != null) {
+            SREGameWorldComponent gw = SREGameWorldComponent.KEY.getNullable(player.level());
+            if (gw != null && gw.isRole(player, expectedRole)) {
+                return key.get(player);
+            }
+        }
+        return null;
+    }
 
     public static TulpaPlayerComponent getTulpaComponent(Player player) {
-        return player == null ? null : TULPA_PLAYER_KEY.get(player);
+        return getActiveOrRoleSlot(player, TULPA_PLAYER_KEY, ModRoles.TULPA);
     }
 
     public static DevilPlayerComponent getDevilComponent(Player player) {
-        return player == null ? null : DEVIL_PLAYER_KEY.get(player);
-    }
-
-    @Override
-    public void registerEntityComponentFactories(EntityComponentFactoryRegistry registry) {
-        registry.beginRegistration(Player.class, TULPA_PLAYER_KEY)
-                .respawnStrategy(RespawnCopyStrategy.NEVER_COPY)
-                .end(TulpaPlayerComponent::new);
-        registry.beginRegistration(Player.class, DEVIL_PLAYER_KEY)
-                .respawnStrategy(RespawnCopyStrategy.NEVER_COPY)
-                .end(DevilPlayerComponent::new);
+        return getActiveOrRoleSlot(player, DEVIL_PLAYER_KEY, DevilRole.DEVIL);
     }
 }

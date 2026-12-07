@@ -25,10 +25,11 @@ public final class DevilHud {
             if (client.player == null || client.level == null) return;
             if (!SREClient.isRole(DevilRole.DEVIL)) return;
             DevilPlayerComponent comp = TulpaComponents.getDevilComponent(client.player);
-            if (comp == null) return;
+            int signers = comp != null ? comp.getSignerCount() : 0;
+            int contracts = comp != null ? comp.getContractsDone() : 0;
 
-            Component line1 = Component.translatable("hud.tulpaaddon.devil.signers", comp.getSignerCount());
-            Component line2 = Component.translatable("hud.tulpaaddon.devil.contracts", comp.getContractsDone());
+            Component line1 = Component.translatable("hud.tulpaaddon.devil.signers", signers);
+            Component line2 = Component.translatable("hud.tulpaaddon.devil.contracts", contracts);
 
             int w = client.getWindow().getGuiScaledWidth();
             int h = client.getWindow().getGuiScaledHeight();

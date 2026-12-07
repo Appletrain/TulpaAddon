@@ -67,9 +67,8 @@ public class DevilContractHandler {
             return;
         }
 
-        // 防重复的记录挂在玩家自己身上，小恶魔在不在场一律生效
-        DevilPlayerComponent selfComp = TulpaComponents.getDevilComponent(player);
-        if (selfComp != null && selfComp.isSigner(player.getUUID())) {
+        // 防重复签署记在服务端本局集合中，不在非小恶魔玩家身上创建稀疏槽位，小恶魔在不在场一律生效
+        if (DevilRole.hasSignedThisRound(player.getUUID())) {
             player.displayClientMessage(
                     Component.translatable("message.tulpaaddon.contract.already_signed").withStyle(ChatFormatting.RED), true);
             return;
@@ -90,8 +89,8 @@ public class DevilContractHandler {
             return;
         }
 
-        // 两边都记：自己身上记「我签过」，小恶魔身上记「谁签了我」
-        if (selfComp != null) selfComp.addSigner(player.getUUID());
+        // 记录签署者：本局防重复集合 + 小恶魔稀疏槽位（若在场）
+        DevilRole.markSignedThisRound(player.getUUID());
         ServerPlayer devil = tulpa$findDevil(player, gameWorld);
         if (devil != null) {
             DevilPlayerComponent devilComp = TulpaComponents.getDevilComponent(devil);

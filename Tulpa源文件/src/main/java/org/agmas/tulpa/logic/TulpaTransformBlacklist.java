@@ -1,7 +1,6 @@
 package org.agmas.tulpa.logic;
 
 import io.wifi.starrailexpress.api.SRERole;
-import net.exmo.sre.repair.role.RepairRole;
 
 import java.util.Set;
 
@@ -24,15 +23,15 @@ public final class TulpaTransformBlacklist {
         return path != null && BLOCKED_ROLE_PATHS.contains(path);
     }
 
-    /**
-     * 是否属于谋杀模式之外的角色。两道门与 SRE 官方建池逻辑一致：
-     * 1. 角色自带「我属于别的模式」标记（鹅鸭杀等其他模式）
-     * 2. 角色是修机模式角色（有独立基类 RepairRole）
-     * 原版基础角色（平民/杀手/警长等）不满足任一门，返回 false 予以保留。
-     */
+     /**
+      * 是否属于谋杀模式之外的角色。两道门与 SRE 官方建池逻辑一致：
+      * 1. 角色自带「我属于别的模式」标记（鹅鸭杀等其他模式）
+      * 2. 角色带有修机/逃脱模式标记 {@code inner.repair_gamemode}
+      * 原版基础角色（平民/杀手/警长等）不满足任一门，返回 false 予以保留。
+      */
     public static boolean isOtherMode(SRERole role) {
         if (role == null) return true;
         if (role.isOtherModeRole()) return true;
-        return role instanceof RepairRole;
+        return role.isFlag("inner.repair_gamemode");
     }
 }

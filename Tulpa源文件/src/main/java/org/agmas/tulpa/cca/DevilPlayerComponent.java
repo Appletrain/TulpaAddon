@@ -1,7 +1,6 @@
 package org.agmas.tulpa.cca;
 
 import io.wifi.starrailexpress.api.RoleComponent;
-import io.wifi.starrailexpress.cca.SREGameWorldComponent;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -9,8 +8,6 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import org.ladysnake.cca.api.v3.component.tick.ClientTickingComponent;
-import org.ladysnake.cca.api.v3.component.tick.ServerTickingComponent;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -21,9 +18,8 @@ import java.util.UUID;
  * 签署者死亡一次，契约完成数 +1。
  * 完成数达到 总人数/3（向下取整）时，小恶魔跟随获胜的一方一起获胜。
  */
-public class DevilPlayerComponent implements ServerTickingComponent, ClientTickingComponent, RoleComponent {
+public class DevilPlayerComponent implements RoleComponent {
     private final Player player;
-    private SREGameWorldComponent gameWorldComponent = null;
 
     /** 已签署契约的玩家 UUID（每人只能签一次） */
     private final Set<UUID> signers = new HashSet<>();
@@ -63,7 +59,9 @@ public class DevilPlayerComponent implements ServerTickingComponent, ClientTicki
     }
 
     public void sync() {
-        TulpaComponents.DEVIL_PLAYER_KEY.sync(this.player);
+        if (this.player.level() != null && !this.player.level().isClientSide()) {
+            TulpaComponents.DEVIL_PLAYER_KEY.sync(this.player);
+        }
     }
 
     @Override
@@ -78,28 +76,15 @@ public class DevilPlayerComponent implements ServerTickingComponent, ClientTicki
         sync();
     }
 
-    /**
-     * 刻意不清数据。
-     * SRE 在开局与结算前各调一次 clear()；结算那一刻的胜负判定
-     * （SREMurderGameMode.isPlayerTheWinner）排在 clear() 之后，
-     * 在这里清空会把契约完成数归零，跟随获胜永远达不成。
-     * 真正的重置改由 OnGameStarted 事件统一触发（见 TulpaAddon）。
-     */
     @Override
     public void clear() {
+        signers.clear();
+        contractsDone = 0;
     }
 
     @Override
-    public boolean shouldSyncWith(ServerPlayer player) {
-        return true;
-    }
-
-    @Override
-    public void serverTick() {
-    }
-
-    @Override
-    public void clientTick() {
+    public boolean shouldSyncWith(ServerPlayer recipient) {
+        return recipient == this.player;
     }
 
     @Override

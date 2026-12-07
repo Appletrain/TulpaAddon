@@ -15,8 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import org.agmas.tulpa.TulpaAddon;
-import org.agmas.tulpa.cca.DevilPlayerComponent;
-import org.agmas.tulpa.cca.TulpaComponents;
 import org.agmas.tulpa.game.roles.neutral.DevilRole;
 import org.agmas.tulpa.logic.DevilContractBlacklist;
 import org.agmas.tulpa.network.OpenDevilContractS2CPacket;
@@ -61,8 +59,8 @@ public class DevilContractItem extends Item {
             return InteractionResultHolder.success(stack);
         }
 
-        // 每人只能签一次（记录挂在玩家自己身上，与小恶魔在不在场无关）
-        if (tulpa$alreadySigned(serverPlayer)) {
+        // 每人只能签一次（记录记在服务端本局集合里，与小恶魔在不在场无关）
+        if (DevilRole.hasSignedThisRound(serverPlayer.getUUID())) {
             serverPlayer.displayClientMessage(
                     Component.translatable("message.tulpaaddon.contract.already_signed").withStyle(ChatFormatting.RED), true);
             return InteractionResultHolder.success(stack);
@@ -71,12 +69,6 @@ public class DevilContractItem extends Item {
         ServerPlayNetworking.send(serverPlayer, new OpenDevilContractS2CPacket());
         TulpaAddon.LOGGER.info("[Devil] {} opened contract choice", serverPlayer.getName().getString());
         return InteractionResultHolder.success(stack);
-    }
-
-    /** 玩家自己的组件里记着签过，即视为已签 */
-    private static boolean tulpa$alreadySigned(ServerPlayer player) {
-        DevilPlayerComponent comp = TulpaComponents.getDevilComponent(player);
-        return comp != null && comp.isSigner(player.getUUID());
     }
 
     @Override

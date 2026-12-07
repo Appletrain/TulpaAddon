@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "tulpaaddon",
-  "version": "1.0.0",
+  "version": "${version}",
   "name": "Tulpa Addon",
   "description": "图帕角色附属包 - 中立隐藏角色，通过不存在的信件转化为其他职业",
   "authors": [
@@ -18,24 +18,15 @@
     ],
     "client": [
       "org.agmas.tulpa.client.TulpaAddonClient"
-    ],
-    "cardinal-components": [
-      "org.agmas.tulpa.cca.TulpaComponents"
     ]
   },
   "depends": {
-    "fabricloader": ">=0.18.0",
+    "fabricloader": ">=0.18.2",
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": "*",
-    "starrailexpress": ">=4.0.0",
+    "starrailexpress": ">=5.0.0",
     "cardinal-components-base": ">=6.0.0",
     "cardinal-components-entity": ">=6.0.0"
-  },
-  "custom": {
-    "cardinal-components": [
-      "tulpaaddon:tulpa_player",
-      "tulpaaddon:devil_player"
-    ]
   }
 }

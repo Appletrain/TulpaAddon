@@ -15,11 +15,14 @@ import org.slf4j.LoggerFactory;
 
 import java.awt.Color;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 
 /**
  * 小恶魔 - 中立隐藏角色
@@ -30,6 +33,11 @@ import net.minecraft.world.entity.player.Player;
  */
 public class DevilRole extends CustomWinnerRole {
     private static final Logger LOGGER = LoggerFactory.getLogger("TulpaAddon-Devil");
+
+    /** 服务端本局契约完成数快照（在 finalizeGame -> onEndGame 清空稀疏槽位之后仍保留供 didPlayerWin 读取） */
+    private static final Map<UUID, Integer> ROUND_CONTRACTS_DONE = new ConcurrentHashMap<>();
+    /** 服务端本局已签署恶魔契约的玩家集合（用于防重复签署，避免给非小恶魔创建稀疏槽位） */
+    private static final Set<UUID> ROUND_SIGNED_PLAYERS = ConcurrentHashMap.newKeySet();
 
     public static final ResourceLocation DEVIL_ID = TulpaAddon.id("devil");
     public static final int DEVIL_COLOR = new Color(160, 50, 60).getRGB();
@@ -92,17 +100,34 @@ public class DevilRole extends CustomWinnerRole {
         if (!gameWorld.isRole(player, DEVIL)) return original;
 
         DevilPlayerComponent comp = TulpaComponents.getDevilComponent(player);
-        if (comp == null) return original;
+        int done = Math.max(
+                comp != null ? comp.getContractsDone() : 0,
+                ROUND_CONTRACTS_DONE.getOrDefault(player.getUUID(), 0));
 
         // 结算时 GameUtils.finalizeGame 已先调 setPlayerCount(0)，getPlayerCount() 读到的是 0；
         // 开局人数不会被这一步清掉，用它做达标线。
         int need = DevilPlayerComponent.requiredContracts(gameWorld.getStartingPlayerCount());
-        if (comp.getContractsDone() >= need) {
+        if (done >= need) {
             LOGGER.info("[Devil] {} follows the winner (contracts {}/{})",
-                    player.getName().getString(), comp.getContractsDone(), need);
+                    player.getName().getString(), done, need);
             return true;
         }
         return original;
+    }
+
+    public static void resetRoundState() {
+        ROUND_CONTRACTS_DONE.clear();
+        ROUND_SIGNED_PLAYERS.clear();
+    }
+
+    public static boolean hasSignedThisRound(UUID uuid) {
+        return uuid != null && ROUND_SIGNED_PLAYERS.contains(uuid);
+    }
+
+    public static void markSignedThisRound(UUID uuid) {
+        if (uuid != null) {
+            ROUND_SIGNED_PLAYERS.add(uuid);
+        }
     }
 
     /**
@@ -115,12 +140,17 @@ public class DevilRole extends CustomWinnerRole {
         SREGameWorldComponent gameWorld = SREGameWorldComponent.KEY.get(level);
         if (gameWorld == null || !gameWorld.isRunning()) return;
 
+        int playerCount = gameWorld.getStartingPlayerCount() > 0
+                ? gameWorld.getStartingPlayerCount()
+                : gameWorld.getPlayerCount();
+        int need = DevilPlayerComponent.requiredContracts(playerCount);
+
         for (ServerPlayer sp : signer.server.getPlayerList().getPlayers()) {
             if (!gameWorld.isRole(sp, DEVIL)) continue;
             DevilPlayerComponent comp = TulpaComponents.getDevilComponent(sp);
             if (comp == null || !comp.isSigner(signer.getUUID())) continue;
             comp.addContract();
-            int need = DevilPlayerComponent.requiredContracts(gameWorld.getPlayerCount());
+            ROUND_CONTRACTS_DONE.put(sp.getUUID(), comp.getContractsDone());
             LOGGER.info("[Devil] signer {} died, contracts {}/{}", signer.getName().getString(),
                     comp.getContractsDone(), need);
         }

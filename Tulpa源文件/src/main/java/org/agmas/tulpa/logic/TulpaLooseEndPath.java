@@ -4,6 +4,7 @@ import io.wifi.starrailexpress.api.TMMRoles;
 import io.wifi.starrailexpress.cca.SREGameWorldComponent;
 import io.wifi.starrailexpress.game.GameConstants;
 import io.wifi.starrailexpress.game.GameUtils;
+import io.wifi.starrailexpress.util.CollisionRuntimeCache;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -62,11 +63,13 @@ public final class TulpaLooseEndPath {
         modifiers.addModifier(tulpa.getUUID(), SEModifiers.REFUGEE);
 
         // 2. 标记为已变身，避免灵体隐身/无碰撞逻辑继续干预
+        TulpaTransformHandler.markTransformed(tulpa.getUUID());
         TulpaPlayerComponent tulpaComp = TulpaComponents.getTulpaComponent(tulpa);
         if (tulpaComp != null) {
             tulpaComp.setTransformed(true);
             tulpaComp.setTransformedRoleId(TMMRoles.LOOSE_END.identifier().toString());
         }
+        CollisionRuntimeCache.invalidateEntity(tulpa);
 
         // 3. 击杀（forceDeath 绕过护盾与各类 allowDeath 拦截，确保一定进入难民死亡流程）
         GameUtils.killPlayer(tulpa, true, null, GameConstants.DeathReasons.GENERIC, true);

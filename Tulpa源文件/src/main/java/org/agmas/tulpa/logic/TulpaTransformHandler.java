@@ -4,8 +4,9 @@ import io.wifi.starrailexpress.api.SRERole;
 import io.wifi.starrailexpress.api.TMMRoles;
 import io.wifi.starrailexpress.cca.SREGameWorldComponent;
 import io.wifi.starrailexpress.game.GameUtils;
-import io.wifi.starrailexpress.cca.SREPlayerShopComponent;
 import io.wifi.starrailexpress.cca.SRERoleWorldComponent;
+import io.wifi.starrailexpress.index.TMMItems;
+import io.wifi.starrailexpress.util.CollisionRuntimeCache;
 import org.agmas.harpymodloader.component.WorldModifierComponent;
 import org.agmas.harpymodloader.modifiers.SREModifier;
 import org.agmas.noellesroles.game.modifier.NRModifiers;
@@ -19,7 +20,6 @@ import org.agmas.tulpa.TulpaAddon;
 import org.agmas.tulpa.cca.TulpaComponents;
 import org.agmas.tulpa.cca.TulpaPlayerComponent;
 import org.agmas.tulpa.content.item.MysticLetterItem;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,6 +27,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class TulpaTransformHandler {
 
@@ -34,6 +37,22 @@ public class TulpaTransformHandler {
     public static final String MONOKUMA_PATH = "monokuma";
     /** 界面选项「红海军」的 path：实际变平民 + 远征队修饰词，后续交给 SRE 原生机制 */
     public static final String BETTER_VIGILANTE_PATH = "better_vigilante";
+    /** 本局已完成变身的玩家（在图帕稀疏槽位移除后仍可防重入或禁止作为绑定目标） */
+    private static final Set<UUID> TRANSFORMED_THIS_ROUND = ConcurrentHashMap.newKeySet();
+
+    public static void resetRoundState() {
+        TRANSFORMED_THIS_ROUND.clear();
+    }
+
+    public static void markTransformed(UUID uuid) {
+        if (uuid != null) {
+            TRANSFORMED_THIS_ROUND.add(uuid);
+        }
+    }
+
+    public static boolean hasTransformedThisRound(UUID uuid) {
+        return uuid != null && TRANSFORMED_THIS_ROUND.contains(uuid);
+    }
 
     public static boolean transform(ServerPlayer tulpa, ResourceLocation newRoleId) {
         ServerLevel level = tulpa.serverLevel();
@@ -91,13 +110,17 @@ public class TulpaTransformHandler {
         // 3. 移除旧角色（触发清理逻辑）
         ModdedRoleRemoved.EVENT.invoker().removeModdedRole(tulpa, oldRole);
 
-        // 4. 清药水效果 + 重置属性
+        // 4. 清药水效果 + 重置属性（并显式兜底清除灵体隐身状态位）
         RoleUtils.removeAllEffects(tulpa);
+        if (tulpa.isInvisible()) {
+            tulpa.setInvisible(false);
+        }
         RoleUtils.removeAllPlayerAttributes(tulpa);
         tulpa.setHealth(tulpa.getMaxHealth());
 
         // 5. 切换角色（不自动同步，最后统一sync）
         gameWorld.addRole(tulpa, newRole, false);
+        CollisionRuntimeCache.invalidateEntity(tulpa);
 
         // 5.1 若该界面选项需要附加修饰词（黑白 / 红海军），在此挂上。
         //     addModifier 只往集合里写，不触发 ModifierAssigned；
@@ -124,8 +147,9 @@ public class TulpaTransformHandler {
             worldModifierComponent.sync();
         }
 
-        // 9. 标记图帕为已变身
-        TulpaPlayerComponent tulpaComp = TulpaComponents.getTulpaComponent(tulpa);
+        // 9. 标记图帕为已变身（记录本局集合；若稀疏槽位仍在也同步置位，不强行重建已卸载槽位）
+        markTransformed(tulpa.getUUID());
+        TulpaPlayerComponent tulpaComp = TulpaComponents.TULPA_PLAYER_KEY.getNullable(tulpa);
         if (tulpaComp != null) {
             tulpaComp.setTransformed(true);
             tulpaComp.setTransformedRoleId(effectiveRoleId.toString());
@@ -166,8 +190,8 @@ public class TulpaTransformHandler {
             ItemStack stack = inventory.getItem(i);
             if (stack.isEmpty()) continue;
             Item item = stack.getItem();
-            boolean isKey = item == BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("tmm", "key"));
-            boolean isLetter = item == BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("tmm", "letter"));
+            boolean isKey = item == TMMItems.KEY;
+            boolean isLetter = item == TMMItems.LETTER;
             boolean isMysticLetter = item instanceof MysticLetterItem;
             if (!isKey && !isLetter && !isMysticLetter) {
                 inventory.setItem(i, ItemStack.EMPTY);
