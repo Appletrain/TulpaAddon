@@ -1,20 +1,30 @@
-# 产物与依赖
+# Build & local caches
 .gradle/
 build/
 out/
 run/
+logs/
+dist/
+
+# Dependencies & local JARs (never commit vendor or release JARs)
 libs/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.class
+
+# Backups & archives
 _backup/
 _archive/
 __pycache__/
-*.jar
-*.class
-# 编辑器
-.idea/
-.vscode/
-*.iml
-# 备份与临时
 *.bak
 *.bak-*
 src-before-*/
 *.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.DS_Store

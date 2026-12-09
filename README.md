@@ -1,11 +1,13 @@
 # TulpaAddon - 残月列车图帕角色扩展
 
-## 当前状态
-- 代码骨架已完成（ModItems、ModRoles、TulpaPlayerComponent、ModShopHandler）
-- TulpaEvents、PacketHandler 待实装
-- 构建: `gradlew.bat build --offline -x test`
-- 产物: `build/libs/TulpaAddon-1.0.0.jar` (15876 bytes)
-- 已部署至: `D:\我的世界启动器\列车4.0\.minecraft\versions\最新测试包（bug修复，优化，新角色\mods\`
+## 构建与工作区接入（Scheme A）
+- 工具链基线：Minecraft `1.21.1`（Official Mojang Mappings）、Java `21`、Fabric Loom `1.17.13`、Fabric Loader `0.18.2`、Fabric API `0.116.13+1.21.1`、`star_rail_express` `5.0.0`。
+- 依赖解析：`star_rail_express:5.0.0:dev` 通过 `mavenLocal()` / `Appletrain` GitHub Packages 解析（也支持在本地 `libs/` 放覆盖包）；`wathe` / `sre-lib` / `ratatouille` 统一从工作区 `shared-libs/` 解析。
+- 构建命令：
+  - Linux / macOS：`./gradlew build --no-daemon`
+  - Windows PowerShell：`.\gradlew.bat build --no-daemon`
+- 成品输出：构建后自动复制到工作区 `dist/TulpaAddon-1.0.0.jar`（独立构建回退至 `build/release/`）。
+- 历史调研与机制清单文档已归档在 `docs/` 目录。
 
 ## 已确认API（来自SRE反编译）
 
