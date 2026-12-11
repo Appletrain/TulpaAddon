@@ -42,19 +42,12 @@ public class TulpaAddon implements ModInitializer {
         // 注册事件监听器
         TulpaEvents.registerEvents();
 
-        // 「恶魔契约」与「不存在的信」任何人可丢；「简易长矛」仅限小恶魔与图帕本人持有
+        // 「恶魔契约」「不存在的信」「简易长矛」均可按 Q 丢弃（简易长矛支持转交给队友）
         io.wifi.starrailexpress.rules.DropRules.canDrop.add((p) -> {
             var held = p.getMainHandItem();
-            if (held.is(ModItems.DEVIL_CONTRACT) || held.is(ModItems.MYSTIC_LETTER)) {
-                return true;
-            }
-            if (!held.is(ModItems.SIMPLE_SPEAR)) {
-                return false;
-            }
-            var gameWorld = io.wifi.starrailexpress.cca.SREGameWorldComponent.KEY.get(p.level());
-            return gameWorld != null
-                    && (gameWorld.isRole(p, ModRoles.TULPA)
-                            || gameWorld.isRole(p, org.agmas.tulpa.game.roles.neutral.DevilRole.DEVIL));
+            return held.is(ModItems.DEVIL_CONTRACT)
+                    || held.is(ModItems.MYSTIC_LETTER)
+                    || held.is(ModItems.SIMPLE_SPEAR);
         });
 
         // 灵体状态（未变身图帕）不可碰撞（接入 SRE 5.0.0 可缓存规则，不直接强转 ServerPlayer）

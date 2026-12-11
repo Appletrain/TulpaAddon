@@ -40,7 +40,12 @@ public record SpearStabC2SPacket(int targetId) implements CustomPacketPayload {
             if (gameWorld == null || !gameWorld.isRunning()) return;
             if (!GameUtils.isPlayerAliveAndSurvival(attacker)) return;
             if (attacker.hasEffect(org.agmas.noellesroles.init.ModEffects.SAFE_TIME)
-                    || attacker.hasEffect(org.agmas.noellesroles.init.ModEffects.USED_BANED)) return;
+                    || attacker.hasEffect(org.agmas.noellesroles.init.ModEffects.USED_BANED)
+                    || (attacker.hasEffect(org.agmas.noellesroles.init.ModEffects.TIME_STOP)
+                        && !org.agmas.noellesroles.content.effects.TimeStopEffect.canMovePlayers.contains(attacker.getUUID()))) {
+                return;
+            }
+            if (attacker.getCooldowns().isOnCooldown(org.agmas.tulpa.init.ModItems.SIMPLE_SPEAR)) return;
 
             // 目标必须是存活的其他玩家
             if (!(level.getEntity(payload.targetId()) instanceof ServerPlayer target)) return;

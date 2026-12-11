@@ -13,6 +13,7 @@ public final class TulpaTransformBlacklist {
 
     /** 按角色 identifier 的 path 匹配，避免命名空间差异 */
     public static final Set<String> BLOCKED_ROLE_PATHS = Set.of(
+            "tulpa",
             "super_loose_end",
             // Train double-kghua（西部牛仔）拉进来的两个决斗者角色
             "killer_duelist",

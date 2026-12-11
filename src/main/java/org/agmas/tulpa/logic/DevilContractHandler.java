@@ -46,6 +46,13 @@ public class DevilContractHandler {
         ServerLevel level = player.serverLevel();
         SREGameWorldComponent gameWorld = SREGameWorldComponent.KEY.get(level);
         if (gameWorld == null || !gameWorld.isRunning()) return;
+        if (!io.wifi.starrailexpress.game.GameUtils.isPlayerAliveAndSurvival(player)
+                || player.hasEffect(org.agmas.noellesroles.init.ModEffects.SAFE_TIME)
+                || player.hasEffect(org.agmas.noellesroles.init.ModEffects.USED_BANED)
+                || (player.hasEffect(org.agmas.noellesroles.init.ModEffects.TIME_STOP)
+                    && !org.agmas.noellesroles.content.effects.TimeStopEffect.canMovePlayers.contains(player.getUUID()))) {
+            return;
+        }
 
         // 小恶魔自己不能签
         if (gameWorld.isRole(player, DevilRole.DEVIL)) {

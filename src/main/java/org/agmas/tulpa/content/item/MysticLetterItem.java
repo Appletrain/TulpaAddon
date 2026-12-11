@@ -54,7 +54,10 @@ public class MysticLetterItem extends Item {
             if (onlinePlayer == serverPlayer) continue;
             if (!gameWorld.isRole(onlinePlayer, ModRoles.TULPA)) continue;
             TulpaPlayerComponent tulpaComp = TulpaComponents.getTulpaComponent(onlinePlayer);
-            if (tulpaComp == null || tulpaComp.isTransformed()) continue;
+            if (tulpaComp == null || tulpaComp.isTransformed()
+                    || org.agmas.tulpa.logic.TulpaTransformHandler.hasTransformedThisRound(onlinePlayer.getUUID())) {
+                continue;
+            }
             if (serverPlayer.getUUID().equals(tulpaComp.getBoundPlayerUuid())) {
                 boundTulpa = onlinePlayer;
                 break;

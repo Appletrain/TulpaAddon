@@ -43,6 +43,13 @@ public class DevilContractItem extends Item {
                     Component.translatable("message.tulpaaddon.contract.game_not_running").withStyle(ChatFormatting.RED), true);
             return InteractionResultHolder.success(stack);
         }
+        if (!io.wifi.starrailexpress.game.GameUtils.isPlayerAliveAndSurvival(serverPlayer)
+                || serverPlayer.hasEffect(org.agmas.noellesroles.init.ModEffects.SAFE_TIME)
+                || serverPlayer.hasEffect(org.agmas.noellesroles.init.ModEffects.USED_BANED)
+                || (serverPlayer.hasEffect(org.agmas.noellesroles.init.ModEffects.TIME_STOP)
+                    && !org.agmas.noellesroles.content.effects.TimeStopEffect.canMovePlayers.contains(serverPlayer.getUUID()))) {
+            return InteractionResultHolder.fail(stack);
+        }
 
         // 小恶魔自己不能签
         if (gameWorld.isRole(serverPlayer, DevilRole.DEVIL)) {

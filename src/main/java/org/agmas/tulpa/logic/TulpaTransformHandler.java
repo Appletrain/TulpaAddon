@@ -92,8 +92,12 @@ public class TulpaTransformHandler {
             return false;
         }
 
-        // 旧角色必须是图帕
+        // 旧角色必须是图帕，且禁止转化为自身
         if (!gameWorld.isRole(tulpa, org.agmas.tulpa.init.ModRoles.TULPA)) return false;
+        if (oldRole == newRole || oldRole.identifier().equals(newRole.identifier())) {
+            TulpaAddon.LOGGER.warn("[Tulpa] Blocked self-transform to {}", effectiveRoleId);
+            return false;
+        }
 
         // ===== 执行变身 =====
         // 1. 清背包（保留KEY/LETTER）
