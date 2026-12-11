@@ -38,9 +38,13 @@ public record SpearStabC2SPacket(int targetId) implements CustomPacketPayload {
             // 游戏必须在运行
             SREGameWorldComponent gameWorld = SREGameWorldComponent.KEY.get(level);
             if (gameWorld == null || !gameWorld.isRunning()) return;
+            if (!GameUtils.isPlayerAliveAndSurvival(attacker)) return;
+            if (attacker.hasEffect(org.agmas.noellesroles.init.ModEffects.SAFE_TIME)
+                    || attacker.hasEffect(org.agmas.noellesroles.init.ModEffects.USED_BANED)) return;
 
-            // 目标必须是玩家
+            // 目标必须是存活的其他玩家
             if (!(level.getEntity(payload.targetId()) instanceof ServerPlayer target)) return;
+            if (target == attacker || !GameUtils.isPlayerAliveAndSurvivalIgnoreShitSplit(target)) return;
 
             // 服务端校验主手必须是矛（防伪造包）
             var heldStack = attacker.getMainHandItem();

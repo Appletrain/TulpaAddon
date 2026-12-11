@@ -62,6 +62,7 @@ public class TulpaEvents {
      */
     public static boolean tryBindPlayer(ServerPlayer serverPlayer, Player targetPlayer) {
         if (serverPlayer == null || targetPlayer == null) return false;
+        if (!GameUtils.isPlayerAliveAndSurvival(serverPlayer)) return false;
 
         SREGameWorldComponent gameWorld = SREGameWorldComponent.KEY.get(serverPlayer.serverLevel());
         if (gameWorld == null || !gameWorld.isRunning()) return false;
@@ -93,6 +94,13 @@ public class TulpaEvents {
 
         if (targetPlayer == serverPlayer) {
             warn(serverPlayer, "message.tulpaaddon.tulpa.cannot_bind_self");
+            return false;
+        }
+
+        // 目标必须同维度且为存活非旁观玩家
+        if (targetPlayer.level() != serverPlayer.level()
+                || !GameUtils.isPlayerAliveAndSurvival(targetPlayer)) {
+            warn(serverPlayer, "message.tulpaaddon.tulpa.no_target");
             return false;
         }
 

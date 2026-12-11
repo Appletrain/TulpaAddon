@@ -74,20 +74,20 @@ public class DevilContractHandler {
             return;
         }
 
-        // 发放 jeb 修饰词
-        tulpa$grantJeb(player, level);
-
         boolean ok = switch (choice) {
             case 1 -> tulpa$rerollInFaction(player, gameWorld, level);
             case 2 -> tulpa$resetCooldowns(player);
             default -> tulpa$giveMoney(player);
         };
-        // 失败一律不消耗契约，也不记签署者
+        // 失败一律不消耗契约，也不授予 jeb 或记签署者
         if (!ok) {
             player.displayClientMessage(
                     Component.translatable("message.tulpaaddon.contract.failed").withStyle(ChatFormatting.RED), true);
             return;
         }
+
+        // 契约生效后再发放 jeb 修饰词
+        tulpa$grantJeb(player, level);
 
         // 记录签署者：本局防重复集合 + 小恶魔稀疏槽位（若在场）
         DevilRole.markSignedThisRound(player.getUUID());

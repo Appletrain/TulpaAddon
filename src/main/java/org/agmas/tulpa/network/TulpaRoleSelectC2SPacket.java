@@ -35,8 +35,22 @@ public record TulpaRoleSelectC2SPacket(ResourceLocation roleId) implements Custo
             ServerPlayer selector = context.player();
             SREGameWorldComponent gameWorld = SREGameWorldComponent.KEY.get(selector.level());
             if (gameWorld == null || !gameWorld.isRunning()) return;
+            if (!GameUtils.isPlayerAliveAndSurvival(selector)) return;
+            if (selector.hasEffect(org.agmas.noellesroles.init.ModEffects.SAFE_TIME)
+                    || selector.hasEffect(org.agmas.noellesroles.init.ModEffects.USED_BANED)) return;
 
-            // 选择者的身份：必须是某图帕的绑定者
+            // 变身/复活前先校验实际持有「不存在的信」，防止无信伪造包
+            boolean hasLetter = false;
+            var checkInv = selector.getInventory();
+            for (int i = 0; i < checkInv.getContainerSize(); i++) {
+                if (checkInv.getItem(i).getItem() instanceof MysticLetterItem) {
+                    hasLetter = true;
+                    break;
+                }
+            }
+            if (!hasLetter) return;
+
+            // 选择者的身份：必须是某图帕的绑定者（死图帕允许持信者复活）
             // 遍历所有在线玩家找到对应的图帕
             ServerPlayer tulpa = null;
             ServerPlayer deadTulpa = null;
@@ -44,7 +58,8 @@ public record TulpaRoleSelectC2SPacket(ResourceLocation roleId) implements Custo
                 if (onlinePlayer == selector) continue;
                 if (!gameWorld.isRole(onlinePlayer, ModRoles.TULPA)) continue;
                 TulpaPlayerComponent tulpaComp = TulpaComponents.getTulpaComponent(onlinePlayer);
-                if (tulpaComp == null || tulpaComp.isTransformed()) continue;
+                if (tulpaComp == null || tulpaComp.isTransformed()
+                        || TulpaTransformHandler.hasTransformedThisRound(onlinePlayer.getUUID())) continue;
                 if (selector.getUUID().equals(tulpaComp.getBoundPlayerUuid())) {
                     tulpa = onlinePlayer;
                     break;
@@ -59,6 +74,12 @@ public record TulpaRoleSelectC2SPacket(ResourceLocation roleId) implements Custo
             }
 
             if (tulpa == null) return;
+
+            // 活图帕须同维度且在近距范围内（保留选人界面轻微移动容错）
+            if (!GameUtils.isPlayerSpectator(tulpa)
+                    && (selector.level() != tulpa.level() || selector.distanceToSqr(tulpa) > 16.0D)) {
+                return;
+            }
 
             // 亡命徒走专用路径：挂难民修饰符 + 击杀，之后由 SRE 原生机制在 120 秒后变身并进入亡命时刻
             boolean ok;

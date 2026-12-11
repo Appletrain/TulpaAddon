@@ -71,8 +71,8 @@ public class SimpleSpearItem extends Item implements ChargeableItem {
         if (user.isSpectator()) {
             return;
         }
-        // 蓄力未满（剩余时间太多）则不出矛——与原版刀一致
-        if (remainingUseDuration >= this.getUseDuration(stack, user) - MAX_CHARGE_TICKS) {
+        // 蓄力未满（剩余时间太多）则不出矛；满 7 tick（与音效/HUD一致）即可出手
+        if (remainingUseDuration > this.getUseDuration(stack, user) - MAX_CHARGE_TICKS) {
             return;
         }
         // 只在客户端执行射线与发包
