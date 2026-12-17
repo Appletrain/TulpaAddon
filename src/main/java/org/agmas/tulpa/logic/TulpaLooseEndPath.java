@@ -47,6 +47,9 @@ public final class TulpaLooseEndPath {
         if (!gameWorld.isRole(tulpa, ModRoles.TULPA)) {
             return false;
         }
+        if (TulpaTransformBlacklist.isRestricted(TMMRoles.LOOSE_END)) {
+            return false;
+        }
         WorldModifierComponent modifiers = WorldModifierComponent.KEY.get(level);
         if (modifiers == null) {
             return false;

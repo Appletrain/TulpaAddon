@@ -1,6 +1,7 @@
 package org.agmas.tulpa.logic;
 
 import io.wifi.starrailexpress.api.SRERole;
+import org.agmas.harpymodloader.SREDisableManager;
 
 import java.util.Set;
 
@@ -34,5 +35,14 @@ public final class TulpaTransformBlacklist {
         if (role == null) return true;
         if (role.isOtherModeRole()) return true;
         return role.isFlag("inner.repair_gamemode");
+    }
+
+    /**
+     * 占多个名额的职业与已被禁用的职业：图帕不能变成。
+     */
+    public static boolean isRestricted(SRERole role) {
+        if (role == null) return true;
+        if (role.getOccupiedRoleCount() > 1) return true;
+        return SREDisableManager.isRoleDisabled(role);
     }
 }

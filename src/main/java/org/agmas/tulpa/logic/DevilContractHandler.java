@@ -130,6 +130,7 @@ public class DevilContractHandler {
         java.util.function.Predicate<SRERole> predicate =
                 r -> r.getRoleType() == oldType
                         && !TulpaTransformBlacklist.isOtherMode(r)
+                        && !TulpaTransformBlacklist.isRestricted(r)
                         && !DevilContractRerollBlacklist.isBlocked(r);
 
         RoleAssignmentPool pool = RoleAssignmentPool.create(poolName, predicate);

@@ -43,6 +43,7 @@ public class TulpaRoleSelectScreen extends Screen {
             SRERole role = TMMRoles.ROLES.get(id);
             if (role == null) continue;
             if (TulpaTransformBlacklist.isOtherMode(role)) continue;
+            if (TulpaTransformBlacklist.isRestricted(role)) continue;
             allRoles.add(role);
         }
         applyFilter();

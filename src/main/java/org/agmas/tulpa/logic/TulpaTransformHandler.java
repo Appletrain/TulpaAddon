@@ -92,6 +92,11 @@ public class TulpaTransformHandler {
             return false;
         }
 
+        if (TulpaTransformBlacklist.isRestricted(newRole)) {
+            TulpaAddon.LOGGER.warn("[Tulpa] Blocked restricted or disabled role: {}", effectiveRoleId);
+            return false;
+        }
+
         // 旧角色必须是图帕，且禁止转化为自身
         if (!gameWorld.isRole(tulpa, org.agmas.tulpa.init.ModRoles.TULPA)) return false;
         if (oldRole == newRole || oldRole.identifier().equals(newRole.identifier())) {
