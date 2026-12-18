@@ -2,7 +2,6 @@ package org.agmas.tulpa.game.roles.neutral;
 
 import io.wifi.starrailexpress.api.CustomWinnerRole;
 import io.wifi.starrailexpress.api.SRERole;
-import io.wifi.starrailexpress.api.TMMRoles;
 import io.wifi.starrailexpress.cca.SREGameWorldComponent;
 import io.wifi.starrailexpress.game.GameUtils;
 import io.wifi.starrailexpress.util.ShopEntry;
@@ -45,7 +44,7 @@ public class DevilRole extends CustomWinnerRole {
     public static final SRERole DEVIL;
 
     static {
-        DEVIL = TMMRoles.registerRole(new DevilRole(
+        DEVIL = new DevilRole(
                 DEVIL_ID,
                 DEVIL_COLOR,
                 false,          // isKillerTeam — false → 中立
@@ -59,7 +58,7 @@ public class DevilRole extends CustomWinnerRole {
                 // TMMRoles.COMPONENT_KEYS；对局结束时 RoleMethodDispatcher.onEndGame 正是遍历
                 // 那张表逐个 clear() + sync()。写在 registerRole 之后再挂，key 永远进不了表，
                 // 组件数据（签署者名单、契约完成数）就不会被清空。
-                .setComponentKey(TulpaComponents.DEVIL_PLAYER_KEY))
+                .setComponentKey(TulpaComponents.DEVIL_PLAYER_KEY)
                 .setCanSeeCoin(true)
                 .setOccupiedRoleCount(1)
                 .setCanBeRandomedByOtherRoles(false)

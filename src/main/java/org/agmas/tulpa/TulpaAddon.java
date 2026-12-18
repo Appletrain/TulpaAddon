@@ -41,6 +41,8 @@ public class TulpaAddon implements ModInitializer {
 
         // 注册事件监听器
         TulpaEvents.registerEvents();
+        io.wifi.starrailexpress.contract.match.PlayerRuleEvents.ALLOW_PICKUP
+                .register(org.agmas.tulpa.events.TulpaPickupRules::allow);
 
         // 「恶魔契约」「不存在的信」「简易长矛」均可按 Q 丢弃（简易长矛支持转交给队友）
         io.wifi.starrailexpress.rules.DropRules.canDrop.add((p) -> {

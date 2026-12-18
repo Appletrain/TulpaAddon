@@ -9,10 +9,8 @@
   ],
   "license": "GPL-3.0",
   "environment": "*",
-  "mixins": [
-    "tulpaaddon.mixins.json"
-  ],
   "entrypoints": {
+    "habitrain:role_extensions": ["org.agmas.tulpa.RoleProvider"],
     "main": [
       "org.agmas.tulpa.TulpaAddon"
     ],
@@ -21,11 +19,12 @@
     ]
   },
   "depends": {
+    "habitrain_core": ">=2.2.0",
     "fabricloader": ">=0.18.2",
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": "*",
-    "starrailexpress": ">=5.0.0",
+    "starrailexpress": ">=5.1.0",
     "cardinal-components-base": ">=6.0.0",
     "cardinal-components-entity": ">=6.0.0"
   }

@@ -3,7 +3,6 @@ package org.agmas.tulpa.init;
 import io.wifi.starrailexpress.api.NormalRole;
 import io.wifi.starrailexpress.api.SRERole;
 import io.wifi.starrailexpress.api.RoleSkill;
-import io.wifi.starrailexpress.api.TMMRoles;
 import io.wifi.starrailexpress.util.ShopEntry;
 import org.agmas.tulpa.TulpaAddon;
 import org.agmas.tulpa.cca.TulpaComponents;
@@ -25,7 +24,7 @@ public class ModRoles {
     public static final SRERole TULPA;
 
     static {
-        TULPA = TMMRoles.registerRole(new NormalRole(
+        TULPA = new NormalRole(
                 TULPA_ID,
                 TULPA_COLOR,
                 false,          // isKillerTeam — false → 中立
@@ -38,7 +37,7 @@ public class ModRoles {
             public List<ShopEntry> getShopEntries() {
                 return TulpaShopHandler.getTulpaEntries();
             }
-        }.setComponentKey(TulpaComponents.TULPA_PLAYER_KEY))
+        }.setComponentKey(TulpaComponents.TULPA_PLAYER_KEY)
                 .setCanSeeCoin(true)
                 .setOccupiedRoleCount(1)
                 .setCanBeRandomedByOtherRoles(false)

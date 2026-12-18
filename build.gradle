@@ -24,6 +24,15 @@ repositories {
 			}
 			content { includeGroup "org.agmas" }
 		}
+		maven {
+			name = "AppletrainCore"
+			url = uri("https://maven.pkg.github.com/Appletrain/StarRail-Express-Further-modifications")
+			credentials {
+				username = ghUser
+				password = ghToken
+			}
+			content { includeGroup "com.habitrain.core" }
+		}
 	}
 	maven { url = 'https://maven.fabricmc.net/' }
 	mavenCentral()
@@ -66,27 +75,17 @@ def resolveVendorJar = { String filename ->
 	return candidates.find { it.isFile() }
 }
 
-def resolveLocalSreJar() {
-	def local = fileTree(dir: 'libs', include: ["star_rail_express-${project.sre_version}.jar"])
-			.matching { exclude '*-sources.jar', '*-dev.jar', '*-javadoc.jar' }
-			.files
-	return local.isEmpty() ? null : local.first()
-}
-
-def localSreJar = resolveLocalSreJar()
-
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings loom.officialMojangMappings()
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// StarRailExpress (Scheme A: local libs override, otherwise Maven :dev named classifier)
-	if (localSreJar != null) {
-		modImplementation files(localSreJar)
-	} else {
-		implementation("org.agmas:star_rail_express:${project.sre_version}:dev") { transitive = false }
-	}
+	modCompileOnly("org.agmas:star_rail_express:${project.sre_version}:api") { transitive = false }
+	modCompileOnly("org.agmas:star_rail_express:${project.sre_version}:legacy-api") { transitive = false }
+	modCompileOnly("com.habitrain.core:habitrain_core:${project.core_version}:api") { transitive = false }
+	modRuntimeOnly("org.agmas:star_rail_express:${project.sre_version}") { transitive = false }
+	modRuntimeOnly("com.habitrain.core:habitrain_core:${project.core_version}") { transitive = false }
 
 	// Upstream SREConfig implements Cloth Config ConfigData
 	modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}") {
