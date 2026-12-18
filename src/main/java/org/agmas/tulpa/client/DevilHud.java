@@ -1,6 +1,6 @@
 package org.agmas.tulpa.client;
 
-import io.wifi.starrailexpress.client.SREClient;
+import io.wifi.starrailexpress.api.role.RoleClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import org.agmas.noellesroles.client.event.CommonHudRenderCallback;
@@ -23,7 +23,7 @@ public final class DevilHud {
         CommonHudRenderCallback.EVENT.register((graphics, deltaTracker) -> {
             Minecraft client = Minecraft.getInstance();
             if (client.player == null || client.level == null) return;
-            if (!SREClient.isRole(DevilRole.DEVIL)) return;
+            if (!RoleClient.isRole(DevilRole.DEVIL)) return;
             DevilPlayerComponent comp = TulpaComponents.getDevilComponent(client.player);
             int signers = comp != null ? comp.getSignerCount() : 0;
             int contracts = comp != null ? comp.getContractsDone() : 0;

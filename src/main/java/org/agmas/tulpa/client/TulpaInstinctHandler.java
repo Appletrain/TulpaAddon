@@ -1,6 +1,6 @@
 package org.agmas.tulpa.client;
 
-import io.wifi.starrailexpress.client.SREClient;
+import io.wifi.starrailexpress.api.role.RoleClient;
 import io.wifi.starrailexpress.event.client.CommonInstinctEvents;
 import io.wifi.starrailexpress.event.client.OnRenderRoleName;
 import io.wifi.starrailexpress.game.GameUtils;
@@ -56,7 +56,7 @@ public final class TulpaInstinctHandler {
             // 只描玩家，实体不管
             if (!(target instanceof Player)) return TrueFalseAndCustomResult.pass();
             // 只有当前角色是图帕才生效；转职后 identifier 不再匹配，自动失效
-            if (!SREClient.isRole(ModRoles.TULPA)) return TrueFalseAndCustomResult.pass();
+            if (!RoleClient.isRole(ModRoles.TULPA)) return TrueFalseAndCustomResult.pass();
             return TrueFalseAndCustomResult.custom(java.awt.Color.WHITE.getRGB());
         });
 
@@ -91,7 +91,7 @@ public final class TulpaInstinctHandler {
 
         // 图帕死后不显示职业信息
         OnRenderRoleName.RENDER_ALL.register((player, gui, delta, font) -> {
-            if (!SREClient.isRole(ModRoles.TULPA)) return TrueFalseResult.PASS;
+            if (!RoleClient.isRole(ModRoles.TULPA)) return TrueFalseResult.PASS;
             if (GameUtils.isPlayerAliveAndSurvivalIgnoreShitSplit(player)) return TrueFalseResult.PASS;
             return TrueFalseResult.FALSE;
         });

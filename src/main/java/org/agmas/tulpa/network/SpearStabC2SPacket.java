@@ -1,5 +1,6 @@
 package org.agmas.tulpa.network;
 
+import io.wifi.starrailexpress.contract.match.PlayerParticipation;
 import io.wifi.starrailexpress.cca.SREGameWorldComponent;
 import io.wifi.starrailexpress.game.GameUtils;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -38,7 +39,7 @@ public record SpearStabC2SPacket(int targetId) implements CustomPacketPayload {
             // 游戏必须在运行
             SREGameWorldComponent gameWorld = SREGameWorldComponent.KEY.get(level);
             if (gameWorld == null || !gameWorld.isRunning()) return;
-            if (!GameUtils.isPlayerAliveAndSurvival(attacker)) return;
+            if (!PlayerParticipation.isActive(attacker)) return;
             if (attacker.hasEffect(org.agmas.noellesroles.init.ModEffects.SAFE_TIME)
                     || attacker.hasEffect(org.agmas.noellesroles.init.ModEffects.USED_BANED)
                     || (attacker.hasEffect(org.agmas.noellesroles.init.ModEffects.TIME_STOP)

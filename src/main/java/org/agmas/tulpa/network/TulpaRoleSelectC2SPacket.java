@@ -1,5 +1,6 @@
 package org.agmas.tulpa.network;
 
+import io.wifi.starrailexpress.contract.match.PlayerParticipation;
 import io.wifi.starrailexpress.cca.SREGameWorldComponent;
 import io.wifi.starrailexpress.game.GameUtils;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -35,7 +36,7 @@ public record TulpaRoleSelectC2SPacket(ResourceLocation roleId) implements Custo
             ServerPlayer selector = context.player();
             SREGameWorldComponent gameWorld = SREGameWorldComponent.KEY.get(selector.level());
             if (gameWorld == null || !gameWorld.isRunning()) return;
-            if (!GameUtils.isPlayerAliveAndSurvival(selector)) return;
+            if (!PlayerParticipation.isActive(selector)) return;
             if (selector.hasEffect(org.agmas.noellesroles.init.ModEffects.SAFE_TIME)
                     || selector.hasEffect(org.agmas.noellesroles.init.ModEffects.USED_BANED)) return;
 

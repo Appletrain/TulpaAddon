@@ -1,5 +1,6 @@
 package org.agmas.tulpa.events;
 
+import io.wifi.starrailexpress.contract.match.PlayerParticipation;
 import io.wifi.starrailexpress.cca.SREGameWorldComponent;
 import io.wifi.starrailexpress.event.OnPlayerDeathWithKiller;
 import io.wifi.starrailexpress.event.OnShieldBroken;
@@ -62,7 +63,7 @@ public class TulpaEvents {
      */
     public static boolean tryBindPlayer(ServerPlayer serverPlayer, Player targetPlayer) {
         if (serverPlayer == null || targetPlayer == null) return false;
-        if (!GameUtils.isPlayerAliveAndSurvival(serverPlayer)) return false;
+        if (!PlayerParticipation.isActive(serverPlayer)) return false;
 
         SREGameWorldComponent gameWorld = SREGameWorldComponent.KEY.get(serverPlayer.serverLevel());
         if (gameWorld == null || !gameWorld.isRunning()) return false;
@@ -99,7 +100,7 @@ public class TulpaEvents {
 
         // 目标必须同维度且为存活非旁观玩家
         if (targetPlayer.level() != serverPlayer.level()
-                || !GameUtils.isPlayerAliveAndSurvival(targetPlayer)) {
+                || !PlayerParticipation.isActive(targetPlayer)) {
             warn(serverPlayer, "message.tulpaaddon.tulpa.no_target");
             return false;
         }

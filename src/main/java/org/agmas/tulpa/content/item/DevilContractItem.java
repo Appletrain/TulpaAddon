@@ -2,7 +2,7 @@ package org.agmas.tulpa.content.item;
 
 import io.wifi.starrailexpress.api.SRERole;
 import io.wifi.starrailexpress.cca.SREGameWorldComponent;
-import io.wifi.starrailexpress.game.GameUtils;
+import io.wifi.starrailexpress.contract.match.PlayerParticipation;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -43,7 +43,7 @@ public class DevilContractItem extends Item {
                     Component.translatable("message.tulpaaddon.contract.game_not_running").withStyle(ChatFormatting.RED), true);
             return InteractionResultHolder.success(stack);
         }
-        if (!io.wifi.starrailexpress.game.GameUtils.isPlayerAliveAndSurvival(serverPlayer)
+        if (!PlayerParticipation.isActive(serverPlayer)
                 || serverPlayer.hasEffect(org.agmas.noellesroles.init.ModEffects.SAFE_TIME)
                 || serverPlayer.hasEffect(org.agmas.noellesroles.init.ModEffects.USED_BANED)
                 || (serverPlayer.hasEffect(org.agmas.noellesroles.init.ModEffects.TIME_STOP)
