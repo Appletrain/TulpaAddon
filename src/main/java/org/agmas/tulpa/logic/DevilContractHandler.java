@@ -1,6 +1,8 @@
 
 package org.agmas.tulpa.logic;
 
+import io.wifi.starrailexpress.contract.economy.EconomyEvents.LedgerCategory;
+
 import io.wifi.starrailexpress.api.SRERole;
 import io.wifi.starrailexpress.api.TMMRoles;
 import io.wifi.starrailexpress.cca.SREAbilityPlayerComponent;
@@ -190,7 +192,7 @@ public class DevilContractHandler {
 
     /** 拿钱 */
     private static boolean tulpa$giveMoney(ServerPlayer player) {
-        SREPlayerShopComponent.KEY.get(player).addToBalance(MONEY_REWARD);
+        SREPlayerShopComponent.KEY.get(player).award(MONEY_REWARD, LedgerCategory.MODIFIER_EFFECT);
         player.displayClientMessage(
                 Component.translatable("message.tulpaaddon.contract.got_money", MONEY_REWARD)
                         .withStyle(ChatFormatting.GOLD), true);
