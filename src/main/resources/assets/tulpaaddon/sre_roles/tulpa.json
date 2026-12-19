@@ -1,0 +1,10 @@
+{
+  "theme": {
+    "primary_color": "#B4B4DC"
+  },
+  "localization": {
+    "name_key": "role.tulpaaddon.tulpa.name",
+    "intro_key": "role.tulpaaddon.tulpa.intro",
+    "announcement_key": "announcement.sre.role.tulpaaddon.tulpa"
+  }
+}

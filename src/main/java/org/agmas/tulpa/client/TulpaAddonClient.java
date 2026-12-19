@@ -1,6 +1,6 @@
 package org.agmas.tulpa.client;
 
-import net.fabricmc.api.ClientModInitializer;
+import io.wifi.starrailexpress.api.registry.RoleClientBootstrap;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import org.agmas.tulpa.cca.TulpaComponents;
@@ -11,7 +11,7 @@ import org.agmas.tulpa.network.OpenDevilContractS2CPacket;
 import org.agmas.tulpa.network.OpenTulpaRoleSelectS2CPacket;
 import org.agmas.tulpa.network.SpearStabC2SPacket;
 
-public class TulpaAddonClient implements ClientModInitializer {
+public class TulpaAddonClient implements RoleClientBootstrap.Initializer {
     @Override
     public void onInitializeClient() {
         // 确保客户端在收到服务端稀疏槽位同步帧前已注册 SparseRoleSlotKey

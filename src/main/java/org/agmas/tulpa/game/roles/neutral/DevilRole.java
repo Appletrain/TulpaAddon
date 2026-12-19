@@ -53,11 +53,6 @@ public class DevilRole extends CustomWinnerRole {
                 Integer.MAX_VALUE,
                 false
         )
-                // 关键：setComponentKey 必须写在 registerRole 之前。
-                // TMMRoles.registerRole 内部只把「注册那一刻已非 null」的 componentKey 加入
-                // TMMRoles.COMPONENT_KEYS；对局结束时 RoleMethodDispatcher.onEndGame 正是遍历
-                // 那张表逐个 clear() + sync()。写在 registerRole 之后再挂，key 永远进不了表，
-                // 组件数据（签署者名单、契约完成数）就不会被清空。
                 .setComponentKey(TulpaComponents.DEVIL_PLAYER_KEY)
                 .setCanSeeCoin(true)
                 .setOccupiedRoleCount(1)
@@ -153,9 +148,5 @@ public class DevilRole extends CustomWinnerRole {
             LOGGER.info("[Devil] signer {} died, contracts {}/{}", signer.getName().getString(),
                     comp.getContractsDone(), need);
         }
-    }
-
-    public static void init() {
-        LOGGER.info("Devil role registered: {}", DEVIL_ID);
     }
 }

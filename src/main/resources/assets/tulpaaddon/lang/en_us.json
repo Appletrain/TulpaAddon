@@ -49,5 +49,11 @@
   "screen.tulpaaddon.role_select.prev_page": "Previous page",
   "screen.tulpaaddon.role_select.search_hint": "Search role / pinyin",
   "screen.tulpaaddon.role_select.title": "Select Tulpa Role",
-  "skill.tulpaaddon.bind": "Bind"
+  "skill.tulpaaddon.bind": "Bind",
+  "announcement.sre.role.tulpaaddon.devil": "Devil",
+  "announcement.sre.role.tulpaaddon.tulpa": "Tulpa",
+  "role.tulpaaddon.devil.intro": "Devil - Neutral Hidden Role\n\n1%% rarity, max 1\nSells Simple Spear and Devil Contract\nEach signer death increments contract count\nWhen count reaches playerCount/3 (floored), follows the winning side",
+  "role.tulpaaddon.devil.name": "Devil",
+  "role.tulpaaddon.tulpa.intro": "Tulpa - Neutral Hidden Role\n\n【Bind】Right-click a player to bind, they can buy a Letter from the Tulpa shop\n【Transform】Guide uses Letter, Tulpa transforms into the selected role\n【Hidden】Invisible and no collision before transformation",
+  "role.tulpaaddon.tulpa.name": "Tulpa"
 }

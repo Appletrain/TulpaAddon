@@ -10,11 +10,11 @@
   "license": "GPL-3.0",
   "environment": "*",
   "entrypoints": {
-    "habitrain:role_extensions": ["org.agmas.tulpa.RoleProvider"],
+    "sre:role_bootstrap": ["org.agmas.tulpa.RoleProvider"],
     "main": [
       "org.agmas.tulpa.TulpaAddon"
     ],
-    "client": [
+    "sre:role_client_bootstrap": [
       "org.agmas.tulpa.client.TulpaAddonClient"
     ]
   },

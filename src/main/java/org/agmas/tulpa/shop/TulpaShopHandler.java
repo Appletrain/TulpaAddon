@@ -1,19 +1,12 @@
 package org.agmas.tulpa.shop;
 
-import io.wifi.starrailexpress.game.ShopContent;
 import io.wifi.starrailexpress.util.ShopEntry;
-import org.agmas.tulpa.game.roles.neutral.DevilRole;
 import org.agmas.tulpa.init.ModItems;
-import org.agmas.tulpa.init.ModRoles;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class TulpaShopHandler {
-    private static final Logger LOGGER = LoggerFactory.getLogger("TulpaAddon-Shop");
-
     /** 图帕商店条目 */
     public static List<ShopEntry> getTulpaEntries() {
         List<ShopEntry> entries = new ArrayList<>();
@@ -42,13 +35,5 @@ public class TulpaShopHandler {
                 ShopEntry.Type.TOOL
         ));
         return entries;
-    }
-
-    public static void init() {
-        // 图帕商店
-        ShopContent.customEntries.put(ModRoles.TULPA_ID, getTulpaEntries());
-        // 小恶魔商店
-        ShopContent.customEntries.put(DevilRole.DEVIL_ID, getDevilEntries());
-        LOGGER.info("Shop entries registered for {} and {}", ModRoles.TULPA_ID, DevilRole.DEVIL_ID);
     }
 }

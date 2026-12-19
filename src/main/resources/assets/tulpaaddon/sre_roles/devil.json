@@ -1,0 +1,10 @@
+{
+  "theme": {
+    "primary_color": "#A0323C"
+  },
+  "localization": {
+    "name_key": "role.tulpaaddon.devil.name",
+    "intro_key": "role.tulpaaddon.devil.intro",
+    "announcement_key": "announcement.sre.role.tulpaaddon.devil"
+  }
+}

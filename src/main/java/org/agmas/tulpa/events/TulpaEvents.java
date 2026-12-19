@@ -149,7 +149,7 @@ public class TulpaEvents {
         return tryBindPlayer(player, target);
     }
 
-    public static void registerEvents() {
+    public static void registerGlobalEvents() {
         // 剥壳修饰词：击破护盾后刷新攻击武器冷却
         OnShieldBroken.EVENT.register((victim, killer) -> {
             if (!(killer instanceof ServerPlayer serverKiller)) return;
@@ -172,6 +172,11 @@ public class TulpaEvents {
             }
         });
 
+        // 信死亡后掉落：自定义物品不在 SRE 默认名单内，须显式注册
+        ShouldDropOnDeath.EVENT.register(stack -> stack.is(ModItems.MYSTIC_LETTER));
+    }
+
+    public static void registerRoleEvents() {
         // 小恶魔杀人给钱
         ShouldGiveKillerBalance.EVENT.register((victim, killer, deathReason) -> {
             if (killer == null || victim == null) return TrueFalseResult.PASS;
@@ -201,9 +206,6 @@ public class TulpaEvents {
             }
             return TrueFalseResult.PASS;
         });
-
-        // 信死亡后掉落：自定义物品不在 SRE 默认名单内，须显式注册
-        ShouldDropOnDeath.EVENT.register(stack -> stack.is(ModItems.MYSTIC_LETTER));
 
         // 恶魔契约：签署者死亡 → 小恶魔契约完成数 +1
         OnPlayerDeathWithKiller.EVENT.register((victim, killer, deathReason) -> {

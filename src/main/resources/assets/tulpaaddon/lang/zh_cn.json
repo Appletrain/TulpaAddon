@@ -51,5 +51,11 @@
   "screen.tulpaaddon.role_select.prev_page": "上一页",
   "screen.tulpaaddon.role_select.search_hint": "搜索角色名 / 拼音",
   "screen.tulpaaddon.role_select.title": "选择图帕的职业",
-  "skill.tulpaaddon.bind": "绑定"
+  "skill.tulpaaddon.bind": "绑定",
+  "announcement.sre.role.tulpaaddon.devil": "小小恶魔",
+  "announcement.sre.role.tulpaaddon.tulpa": "图帕",
+  "role.tulpaaddon.devil.intro": "小小恶魔 - 中立角色\n商店出售简易长矛和恶魔契约\n签署契约的玩家每死亡后，契约完成数+1\n完成数达到总人数/3（向下取整）时，跟随获胜的一方一起获胜\n恶魔契约：右键使用",
+  "role.tulpaaddon.devil.name": "小小恶魔",
+  "role.tulpaaddon.tulpa.intro": "1%概率出现，技能按键绑定一名玩家，在商店购买「不/存在的信件」\n 对方使用信件后，图帕将转化为所选职业，以该职业的身份继续游戏\n 未转化前图帕保持隐身且无碰撞体积，转化后恢复实体\n 信只对未转化的图帕生效，一次游戏只能转化一次",
+  "role.tulpaaddon.tulpa.name": "图帕"
 }
