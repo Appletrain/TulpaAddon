@@ -146,13 +146,14 @@ public class DevilContractHandler {
             if (newRole.identifier().equals(oldRole.identifier())) return false;
         }
 
-        // 换角色：先移除旧角色事件，再赋新角色
+        // 换角色：先移除旧角色事件，再赋新角色；清理旧背包（保留钥匙、信件与非重复左轮），
+        // 新职业初始物品统一交由随后的 ModdedRoleAssigned -> RoleAssignmentService.assign 发放一次，避免双倍发放。
         ModdedRoleRemoved.EVENT.invoker().removeModdedRole(player, oldRole);
         RoleUtils.removeAllEffects(player);
         RoleUtils.removeAllPlayerAttributes(player);
         player.setHealth(player.getMaxHealth());
         gameWorld.addRole(player, newRole, false);
-        tulpa$rebuildInventory(player, newRole);
+        tulpa$cleanInventoryBeforeAssign(player, newRole);
         ModdedRoleAssigned.EVENT.invoker().assignModdedRole(player, newRole);
         SRERoleWorldComponent.KEY.get(level).sync();
         WorldModifierComponent wmc = WorldModifierComponent.KEY.get(level);
@@ -165,30 +166,30 @@ public class DevilContractHandler {
     }
 
     /**
-     * 换身份后重建背包：只留左轮、开局发放物（房间钥匙/开局信件）与新角色初始物品，其余清空。
-     * 左轮按物品 id 路径含 revolver 判，覆盖全部左轮系。
-     * 初始物品取 newRole.getDefaultItems() 里出现过的那几件，缺的补发。
+     * 换身份前清理旧背包：只保留房间钥匙、开局信件以及不会被新职业初始物品重复发放的左轮，其余清空。
+     * 新角色初始物品由后续的 {@code ModdedRoleAssigned -> RoleInitialItems.addInitialItemsForRole} 统一发放，
+     * 避免手动补发与事件发放叠加造成双倍初始装备。
      */
-    private static void tulpa$rebuildInventory(ServerPlayer player, SRERole newRole) {
-        List<ItemStack> defaults = newRole.getDefaultItems();
+    private static void tulpa$cleanInventoryBeforeAssign(ServerPlayer player, SRERole newRole) {
+        List<ItemStack> nextInitialItems = org.agmas.noellesroles.init.RoleInitialItems.getInitialItemsForRole(newRole);
         SREItemUtils.clearItem(player, stack -> {
             if (stack.isEmpty()) return false;
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-            if (id.getPath().contains("revolver")) return false;
             // 开局统一发放的东西：房间钥匙与开局信件，不是角色默认物品。
             if (stack.is(io.wifi.starrailexpress.index.TMMItems.KEY)) return false;
             if (stack.is(org.agmas.noellesroles.init.ModItems.LETTER_ITEM)) return false;
-            for (ItemStack d : defaults) {
-                if (d.is(stack.getItem())) return false;
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+            if (id.getPath().contains("revolver")) {
+                // 若新角色初始装备本身就会发放同款左轮，则清掉旧左轮交由 RoleAssignmentService 发一把新的，避免变成双枪
+                for (ItemStack initItem : nextInitialItems) {
+                    if (!initItem.isEmpty() && initItem.is(stack.getItem())) {
+                        return true;
+                    }
+                }
+                return false;
             }
             return true;
         });
-        for (ItemStack d : defaults) {
-            if (!SREItemUtils.hasItem(player, d.getItem())) {
-                SREItemUtils.insertStackInFreeSlot(player, d.copy());
-            }
-        }
-        TulpaAddon.LOGGER.info("[Devil] {} inventory rebuilt for {}", player.getName().getString(), newRole.identifier());
+        TulpaAddon.LOGGER.info("[Devil] {} inventory cleaned before assign for {}", player.getName().getString(), newRole.identifier());
     }
 
     /** 拿钱 */
